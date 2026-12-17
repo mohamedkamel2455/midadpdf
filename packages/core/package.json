@@ -1,0 +1,31 @@
+{
+  "name": "@midadpdf/core",
+  "version": "0.1.0",
+  "description": "Multilingual browser-based PDF engine",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "puppeteer": "^26.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "bin": {
+    "midadpdf": "./dist/cli.js"
+  }
+}

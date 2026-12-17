@@ -1,0 +1,12 @@
+{
+  "name": "midadpdf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multilingual PDF rendering for Laravel",
+  "license": "MIT",
+  "workspaces": [
+    "packages/core",
+    "packages/builder",
+    "packages/shared"
+  ]
+}
