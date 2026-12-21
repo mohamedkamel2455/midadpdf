@@ -12,3 +12,11 @@ tmp/
 
 .venv-fonts/
 assets/fonts/test-fixtures/
+
+# MidadPDF generated files and local backups
+/.vitepress/
+/docs/.vitepress/cache/
+/docs/.vitepress/dist/
+**/.phpunit.result.cache
+*.backup-*
+*.backup_*
