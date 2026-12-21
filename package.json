@@ -8,5 +8,8 @@
     "packages/core",
     "packages/builder",
     "packages/shared"
-  ]
+  ],
+  "devDependencies": {
+    "pdfjs-dist": "6.5.438"
+  }
 }

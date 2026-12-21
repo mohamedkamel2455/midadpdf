@@ -121,6 +121,18 @@ async function main(): Promise<void> {
         request.options ?? {}
     );
 
+    if (result.diagnostics) {
+        await new Promise<void>((resolve, reject) => {
+            process.stderr.write(
+                'MIDADPDF_DIAGNOSTICS_V1 '
+                + JSON.stringify(result.diagnostics)
+                + '\n',
+                error => error ? reject(error) : resolve()
+            );
+        });
+    }
+
+
     await new Promise<void>((resolve, reject) => {
         process.stdout.write(result.buffer, error => {
             if (error) {

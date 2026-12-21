@@ -9,3 +9,8 @@ export type {
     RenderOptions,
     RenderResult
 } from './types.js';
+
+export type {
+    ResourceDiagnostics,
+    ResourceIssue
+} from './resource-inspector.js';

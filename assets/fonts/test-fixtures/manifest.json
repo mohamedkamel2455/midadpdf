@@ -1,0 +1,38 @@
+[
+  {
+    "family": "NotoSansSC",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+    "source_sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+    "subset_sha256": "79e4dacf20894da2df45a1348769b50d464e1c1ae0cd6caf51c188639a2dd2ca",
+    "sample": "欢迎使用文档生成库",
+    "bytes": 12108,
+    "purpose": "Local testing only"
+  },
+  {
+    "family": "NotoSansJP",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
+    "source_sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
+    "subset_sha256": "2647e6f7a75bccbb25db6fa1dc2a8a375ffab5483385a21670918f09e08fe6ca",
+    "sample": "日本語の文書を作成します",
+    "bytes": 17956,
+    "purpose": "Local testing only"
+  },
+  {
+    "family": "NotoSansKR",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf",
+    "source_sha256": "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252",
+    "subset_sha256": "ecc8560c9dbfade9f064304390623c8cf86259adaab7a28d15acf7231e59539e",
+    "sample": "문서 생성 라이브러리입니다",
+    "bytes": 11052,
+    "purpose": "Local testing only"
+  },
+  {
+    "family": "NotoSansDevanagari",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf",
+    "source_sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+    "subset_sha256": "8bdfc1accbdeb8e37e04f7e7e2b28872b79268557610aba5b66c1e8d95d071ce",
+    "sample": "दस्तावेज़ निर्माण पुस्तकालय में आपका स्वागत है",
+    "bytes": 60364,
+    "purpose": "Local testing only"
+  }
+]

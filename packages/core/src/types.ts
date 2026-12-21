@@ -1,3 +1,5 @@
+import type { ResourceDiagnostics } from './resource-inspector.js';
+
 export type PageFormat =
     | 'A3'
     | 'A4'
@@ -15,7 +17,11 @@ export interface PageMargins {
 }
 
 export interface RenderOptions {
+    strictResources?: boolean;
+    resourceDiagnostics?: boolean;
     format?: PageFormat;
+    width?: string;
+    height?: string;
     landscape?: boolean;
     direction?: DocumentDirection;
     language?: string;
@@ -33,6 +39,7 @@ export interface EngineOptions {
 }
 
 export interface RenderResult {
+    diagnostics?: ResourceDiagnostics;
     buffer: Buffer;
     size: number;
     mimeType: 'application/pdf';

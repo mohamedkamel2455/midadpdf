@@ -1,3 +1,16 @@
+
+import {
+    inspectTemplate,
+    mergeResourceRegions,
+    withResourceDeadline
+} from './resource-regions.js';
+
+import type {
+    ResourceDiagnostics,
+    ResourceRegion
+} from './resource-inspector.js';
+
+import { ResourceInspector } from './resource-inspector.js';
 import puppeteer from 'puppeteer';
 import type { Browser } from 'puppeteer';
 import { writeFile } from 'node:fs/promises';
@@ -36,6 +49,44 @@ export class MidadPDF {
             );
         }
 
+        const customSize =
+            options.width !== undefined ||
+            options.height !== undefined;
+
+        if (customSize) {
+            const validDimension = (value: unknown): boolean => {
+                if (typeof value !== 'string') return false;
+
+                const match = /^(\d+(?:\.\d+)?)(mm|cm|in|px)$/.exec(value);
+
+                if (!match) return false;
+
+                const amount = Number(match[1]);
+                const unit = match[2];
+
+                const factors: Record<string, number> = {
+                    mm: 1,
+                    cm: 10,
+                    in: 25.4,
+                    px: 25.4 / 96
+                };
+
+                const mm = amount * (factors[unit ?? ''] ?? 0);
+
+                return Number.isFinite(mm)
+                    && mm >= 10
+                    && mm <= 1000;
+            };
+
+            if (!validDimension(options.width)
+                || !validDimension(options.height)) {
+                throw new MidadPDFError(
+                    'Invalid custom paper dimensions.',
+                    'INVALID_PAGE_SIZE'
+                );
+            }
+        }
+
         const timeout = options.timeout ?? 30000;
 
         if (!Number.isFinite(timeout) ||
@@ -68,6 +119,22 @@ export class MidadPDF {
             // No document JavaScript or remote resources.
 
             await page.setJavaScriptEnabled(false);
+            const resourceInspector = new ResourceInspector();
+
+            const inspectResources =
+                options.strictResources === true
+                || options.resourceDiagnostics === true;
+
+            const blockedRequests = new WeakSet<object>();
+
+            if (inspectResources) {
+                page.on('requestfailed', request => {
+                    if (!blockedRequests.has(request)) {
+                        resourceInspector.recordFailed();
+                    }
+                });
+            }
+
             await page.setRequestInterception(true);
 
             page.on('request', request => {
@@ -80,9 +147,22 @@ export class MidadPDF {
                 ) {
                     void request.continue().catch(() => {});
                 } else {
-                    void request.abort().catch(() => {});
+                    void (
+                    inspectResources
+                        ? (
+                            blockedRequests.add(request),
+                            resourceInspector.recordBlocked(),
+                            request.abort()
+                        )
+                        : request.abort()
+                ).catch(() => {});
                 }
             });
+
+            // Load print-specific resources before inspection.
+            if (inspectResources) {
+                await page.emulateMediaType('print');
+            }
 
             await page.setContent(html, {
                 waitUntil: 'load',
@@ -109,8 +189,77 @@ export class MidadPDF {
 
             await page.emulateMediaType('print');
 
+            let diagnostics: ResourceDiagnostics | undefined;
+
+            if (inspectResources) {
+
+                const inspectionDeadline = Date.now() + timeout;
+
+                const remaining = (): number => {
+
+                    const value = inspectionDeadline - Date.now();
+
+                    if (value <= 0) {
+                        throw new MidadPDFError(
+                            'Resource inspection timed out',
+                            'RESOURCE_INSPECTION_TIMEOUT'
+                        );
+                    }
+
+                    return value;
+                };
+
+                const reports: Partial<
+                    Record<ResourceRegion, ResourceDiagnostics>
+                > = {};
+
+                reports.body = await withResourceDeadline(
+                    resourceInspector.inspect(page),
+                    remaining()
+                );
+
+                if (options.displayHeaderFooter === true) {
+
+                    if (options.headerTemplate?.trim()) {
+
+                        reports.header = await inspectTemplate(
+                            browser,
+                            options.headerTemplate,
+                            remaining()
+                        );
+                    }
+
+                    if (options.footerTemplate?.trim()) {
+
+                        reports.footer = await inspectTemplate(
+                            browser,
+                            options.footerTemplate,
+                            remaining()
+                        );
+                    }
+                }
+
+                diagnostics = mergeResourceRegions(reports);
+            }
+
+            if (
+                options.strictResources === true
+                && diagnostics
+                && ResourceInspector.hasFailures(diagnostics)
+            ) {
+                throw new MidadPDFError(
+                    'Resource validation failed: '
+                    + JSON.stringify(diagnostics),
+                    'RESOURCE_VALIDATION_FAILED'
+                );
+            }
+
             const pdf = await page.pdf({
-                format: options.format ?? 'A4',
+                format: customSize
+                    ? undefined
+                    : (options.format ?? 'A4'),
+                width: customSize ? options.width : undefined,
+                height: customSize ? options.height : undefined,
                 landscape: options.landscape ?? false,
                 margin: options.margin,
                 printBackground:
@@ -119,8 +268,12 @@ export class MidadPDF {
                     options.preferCSSPageSize ?? true,
                 displayHeaderFooter:
                     options.displayHeaderFooter ?? false,
-                headerTemplate: options.headerTemplate,
-                footerTemplate: options.footerTemplate,
+                headerTemplate:
+                    options.headerTemplate?.trim()
+                    || '<div></div>',
+                footerTemplate:
+                    options.footerTemplate?.trim()
+                    || '<div></div>',
                 timeout,
                 waitForFonts: true
             });
@@ -138,6 +291,7 @@ export class MidadPDF {
                 buffer,
                 size: buffer.length,
                 mimeType: 'application/pdf',
+                ...(diagnostics ? { diagnostics } : {}),
                 durationMs: Date.now() - startedAt
             };
 

@@ -1,0 +1,15 @@
+# MidadPDF repository archive exclusions
+/.github export-ignore
+/coverage export-ignore
+/output export-ignore
+/tmp export-ignore
+/.venv-fonts export-ignore
+
+*.backup* export-ignore
+*.bak export-ignore
+*.orig export-ignore
+*.log export-ignore
+.phpunit.result.cache export-ignore
+
+# Preserve upstream font licenses
+assets/fonts/**/OFL.txt -whitespace
